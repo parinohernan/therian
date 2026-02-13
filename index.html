@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Therrian Soul | Identidad Animal Auténtica</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;800&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0a0a;
+            color: #e5e5e5;
+            overflow-x: hidden;
+        }
+        .font-cinzel { font-family: 'Cinzel', serif; }
+        
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: #1a1a1a; }
+        ::-webkit-scrollbar-thumb { background: #d4af37; border-radius: 4px; }
+        
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        @keyframes glow {
+            0%, 100% { box-shadow: 0 0 20px rgba(212, 175, 55, 0.3); }
+            50% { box-shadow: 0 0 40px rgba(212, 175, 55, 0.6); }
+        }
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes morph {
+            0%, 100% { border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%; }
+            50% { border-radius: 30% 60% 70% 40% / 50% 60% 30% 60%; }
+        }
+        
+        .animate-float { animation: float 6s ease-in-out infinite; }
+        .animate-glow { animation: glow 3s ease-in-out infinite; }
+        .animate-slide-in { animation: slideIn 0.8s ease-out forwards; }
+        .animate-morph { animation: morph 8s ease-in-out infinite; }
+        
+        /* Glass Effect */
+        .glass {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        /* Product Card Hover */
+        .product-card {
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .product-card:hover {
+            transform: translateY(-10px) scale(1.02);
+            box-shadow: 0 20px 40px rgba(212, 175, 55, 0.2);
+        }
+        
+        /* Cart Slide */
+        .cart-sidebar {
+            transform: translateX(100%);
+            transition: transform 0.3s ease-in-out;
+        }
+        .cart-sidebar.open {
+            transform: translateX(0);
+        }
+        
+        /* Gradient Text */
+        .gradient-text {
+            background: linear-gradient(135deg, #d4af37 0%, #f4e5c2 50%, #d4af37 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        /* Particle Background */
+        .particle {
+            position: absolute;
+            background: rgba(212, 175, 55, 0.3);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        
+        /* Loading Skeleton */
+        .skeleton {
+            background: linear-gradient(90deg, #1a1a1a 25%, #2a2a2a 50%, #1a1a1a 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 glass border-b border-white/10 transition-all duration-300" id="navbar">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <div class="flex items-center space-x-2 cursor-pointer" onclick="window.scrollTo(0,0)">
+                    <i data-lucide="wolf" class="w-8 h-8 text-amber-500"></i>
+                    <span class="font-cinzel text-2xl font-bold gradient-text">Therrian Soul</span>
+                </div>
+                
+                <div class="hidden md:flex space-x-8">
+                    <a href="#products" class="hover:text-amber-400 transition-colors">Productos</a>
+                    <a href="#about" class="hover:text-amber-400 transition-colors">Nuestra Esencia</a>
+                    <a href="#community" class="hover:text-amber-400 transition-colors">Comunidad</a>
+                </div>
+                
+                <div class="flex items-center space-x-4">
+                    <button onclick="toggleCart()" class="relative p-2 hover:bg-white/10 rounded-full transition-colors">
+                        <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                        <span id="cart-count" class="absolute -top-1 -right-1 bg-amber-500 text-black text-xs font-bold rounded-full w-5 h-5 flex items-center justify-center opacity-0 transition-opacity">0</span>
+                    </button>
+                    <button class="md:hidden" onclick="toggleMobileMenu()">
+                        <i data-lucide="menu" class="w-6 h-6"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative min-h-screen flex items-center justify-center overflow-hidden pt-20">
+        <!-- Animated Background -->
+        <div class="absolute inset-0 z-0">
+            <div class="absolute inset-0 bg-gradient-to-b from-amber-900/20 via-black to-black"></div>
+            <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-amber-500/20 rounded-full blur-3xl animate-morph"></div>
+            <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-orange-500/10 rounded-full blur-3xl animate-morph" style="animation-delay: -4s;"></div>
+            <div id="particles"></div>
+        </div>
+
+        <div class="relative z-10 max-w-7xl mx-auto px-4 grid md:grid-cols-2 gap-12 items-center">
+            <div class="space-y-8 animate-slide-in">
+                <div class="inline-block px-4 py-2 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 text-sm font-medium">
+                    🐺 Cultura Therrian Argentina
+                </div>
+                <h1 class="font-cinzel text-5xl md:text-7xl font-bold leading-tight">
+                    Despierta tu <br>
+                    <span class="gradient-text">Identidad Animal</span>
+                </h1>
+                <p class="text-lg text-gray-400 max-w-lg leading-relaxed">
+                    Accesorios auténticos para quienes sienten el llamado de la naturaleza. 
+                    Colas, orejas y atributos que conectan con tu esencia therian.
+                </p>
+                <div class="flex flex-wrap gap-4">
+                    <button onclick="document.getElementById('products').scrollIntoView({behavior: 'smooth'})" 
+                            class="px-8 py-4 bg-gradient-to-r from-amber-600 to-amber-500 text-black font-bold rounded-full hover:shadow-lg hover:shadow-amber-500/30 transition-all transform hover:scale-105">
+                        Explorar Colección
+                    </button>
+                    <button onclick="showVideoModal()" class="px-8 py-4 border border-white/20 rounded-full hover:bg-white/5 transition-all flex items-center gap-2">
+                        <i data-lucide="play" class="w-5 h-5"></i>
+                        Ver Manifesto
+                    </button>
+                </div>
+                
+                <div class="flex items-center gap-8 pt-8 border-t border-white/10">
+                    <div>
+                        <div class="text-3xl font-bold text-amber-400">2.5k+</div>
+                        <div class="text-sm text-gray-500">Almas Conectadas</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-amber-400">100%</div>
+                        <div class="text-sm text-gray-500">Artesanal</div>
+                    </div>
+                    <div>
+                        <div class="text-3xl font-bold text-amber-400">15+</div>
+                        <div class="text-sm text-gray-500">Especies</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="relative animate-float hidden md:block">
+                <div class="relative w-full aspect-square">
+                    <img src="https://kimi-web-img.moonshot.cn/img/i.etsystatic.com/85bd52251bc279c0b705b164e16ad94c192abbfd.jpg" 
+                         alt="Therrian Accessories" 
+                         class="w-full h-full object-cover rounded-3xl shadow-2xl shadow-amber-500/20 border border-white/10">
+                    <div class="absolute -bottom-6 -left-6 glass p-4 rounded-2xl border border-white/10 animate-glow">
+                        <div class="flex items-center gap-3">
+                            <div class="w-12 h-12 rounded-full bg-amber-500/20 flex items-center justify-center">
+                                <i data-lucide="star" class="w-6 h-6 text-amber-400"></i>
+                            </div>
+                            <div>
+                                <div class="font-bold">Premium Quality</div>
+                                <div class="text-sm text-gray-400">Piel sintética ética</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="py-20 bg-neutral-900/50">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="flex overflow-x-auto gap-6 pb-4 snap-x">
+                <button onclick="filterProducts('all')" class="category-btn active snap-center px-6 py-3 rounded-full border border-amber-500/30 bg-amber-500/10 text-amber-400 whitespace-nowrap hover:bg-amber-500/20 transition-all">
+                    Todos los Productos
+                </button>
+                <button onclick="filterProducts('tails')" class="category-btn snap-center px-6 py-3 rounded-full border border-white/10 bg-white/5 whitespace-nowrap hover:border-amber-500/30 transition-all">
+                    🦊 Colas
+                </button>
+                <button onclick="filterProducts('ears')" class="category-btn snap-center px-6 py-3 rounded-full border border-white/10 bg-white/5 whitespace-nowrap hover:border-amber-500/30 transition-all">
+                    🐺 Orejas
+                </button>
+                <button onclick="filterProducts('masks')" class="category-btn snap-center px-6 py-3 rounded-full border border-white/10 bg-white/5 whitespace-nowrap hover:border-amber-500/30 transition-all">
+                    🎭 Máscaras
+                </button>
+                <button onclick="filterProducts('paws')" class="category-btn snap-center px-6 py-3 rounded-full border border-white/10 bg-white/5 whitespace-nowrap hover:border-amber-500/30 transition-all">
+                    🐾 Patas
+                </button>
+                <button onclick="filterProducts('collars')" class="category-btn snap-center px-6 py-3 rounded-full border border-white/10 bg-white/5 whitespace-nowrap hover:border-amber-500/30 transition-all">
+                    ⭕ Collares
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Products Grid -->
+    <section id="products" class="py-20">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="font-cinzel text-4xl md:text-5xl font-bold mb-4">Artefactos de <span class="gradient-text">Transformación</span></h2>
+                <p class="text-gray-400 max-w-2xl mx-auto">Cada pieza está diseñada para amplificar tu conexión con tu animal interior. Materiales premium, confección artesanal.</p>
+            </div>
+
+            <div id="product-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                <!-- Products will be injected here by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Featured Collection -->
+    <section class="py-20 bg-gradient-to-b from-black to-amber-950/20">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="glass rounded-3xl p-8 md:p-12 border border-amber-500/20 relative overflow-hidden">
+                <div class="absolute top-0 right-0 w-64 h-64 bg-amber-500/10 rounded-full blur-3xl"></div>
+                
+                <div class="grid md:grid-cols-2 gap-12 items-center relative z-10">
+                    <div>
+                        <div class="text-amber-400 font-medium mb-2">EDICIÓN LIMITADA</div>
+                        <h3 class="font-cinzel text-3xl md:text-4xl font-bold mb-4">Kit Completo Lobo Argentino</h3>
+                        <p class="text-gray-300 mb-6 leading-relaxed">
+                            Incluye cola articulada de 60cm, orejas con movimiento, collar de cuero con placa identificativa 
+                            y guantes de pata. Todo en tonos gris plateado característicos del lobo patagónico.
+                        </p>
+                        <ul class="space-y-3 mb-8">
+                            <li class="flex items-center gap-3 text-sm text-gray-400">
+                                <i data-lucide="check" class="w-5 h-5 text-amber-500"></i>
+                                Piel sintética premium de alta densidad
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-400">
+                                <i data-lucide="check" class="w-5 h-5 text-amber-500"></i>
+                                Estructura interna flexible y durable
+                            </li>
+                            <li class="flex items-center gap-3 text-sm text-gray-400">
+                                <i data-lucide="check" class="w-5 h-5 text-amber-500"></i>
+                                Incluye certificado de autenticidad
+                            </li>
+                        </ul>
+                        <div class="flex items-center gap-4">
+                            <span class="text-3xl font-bold text-amber-400">$45.000 ARS</span>
+                            <span class="text-lg text-gray-500 line-through">$52.000 ARS</span>
+                            <button onclick="addToCart(999)" class="ml-auto px-6 py-3 bg-amber-500 text-black font-bold rounded-full hover:bg-amber-400 transition-colors">
+                                Agregar al Pack
+                            </button>
+                        </div>
+                    </div>
+                    <div class="relative">
+                        <img src="https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/b7d3579b3e8c82226b4d67d3a768c6866123588b.jpg" 
+                             alt="Wolf Kit" 
+                             class="rounded-2xl shadow-2xl shadow-amber-500/20 w-full object-cover aspect-square">
+                        <div class="absolute -bottom-4 -right-4 bg-red-500 text-white px-4 py-2 rounded-full font-bold text-sm animate-pulse">
+                            Solo 5 unidades
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="py-20">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-2 gap-16 items-center">
+                <div class="space-y-6">
+                    <h2 class="font-cinzel text-4xl font-bold">Más que una <span class="gradient-text">Moda</span></h2>
+                    <p class="text-gray-300 leading-relaxed">
+                        Therrian Soul nace desde el respeto profundo hacia la identidad therian. Entendemos que no se trata 
+                        de un disfraz, sino de una expresión auténtica del ser. Cada producto es diseñado para acompañar 
+                        tu journey de autodescubrimiento.
+                    </p>
+                    <div class="grid grid-cols-2 gap-6 pt-6">
+                        <div class="glass p-4 rounded-xl border border-white/5">
+                            <i data-lucide="heart" class="w-8 h-8 text-amber-500 mb-3"></i>
+                            <h4 class="font-bold mb-1">Hecho con Propósito</h4>
+                            <p class="text-sm text-gray-400">Diseñado por y para la comunidad therian argentina</p>
+                        </div>
+                        <div class="glass p-4 rounded-xl border border-white/5">
+                            <i data-lucide="leaf" class="w-8 h-8 text-amber-500 mb-3"></i>
+                            <h4 class="font-bold mb-1">100% Ético</h4>
+                            <p class="text-sm text-gray-400">Materiales sintéticos de alta calidad, sin crueldad animal</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="grid grid-cols-2 gap-4">
+                    <img src="https://kimi-web-img.moonshot.cn/img/static.wikia.nocookie.net/008aeacc5ee6843872742b3b6070f16e390d2739" 
+                         class="rounded-2xl w-full h-64 object-cover transform translate-y-8" alt="Community">
+                    <img src="https://kimi-web-img.moonshot.cn/img/pokupoku.shop/24312b6c3efe8873b8a50ef4dd62bb9fc1fe4a43.jpg" 
+                         class="rounded-2xl w-full h-64 object-cover" alt="Ears">
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-black border-t border-white/10 pt-16 pb-8">
+        <div class="max-w-7xl mx-auto px-4">
+            <div class="grid md:grid-cols-4 gap-8 mb-12">
+                <div class="col-span-2">
+                    <div class="flex items-center space-x-2 mb-4">
+                        <i data-lucide="wolf" class="w-8 h-8 text-amber-500"></i>
+                        <span class="font-cinzel text-2xl font-bold gradient-text">Therrian Soul</span>
+                    </div>
+                    <p class="text-gray-400 max-w-sm">
+                        Conectando almas con su esencia animal desde 2024. 
+                        Buenos Aires, Argentina.
+                    </p>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Enlaces</h4>
+                    <ul class="space-y-2 text-gray-400">
+                        <li><a href="#" class="hover:text-amber-400 transition-colors">Sobre Nosotros</a></li>
+                        <li><a href="#" class="hover:text-amber-400 transition-colors">Guía de Tallas</a></li>
+                        <li><a href="#" class="hover:text-amber-400 transition-colors">Envíos</a></li>
+                        <li><a href="#" class="hover:text-amber-400 transition-colors">Contacto</a></li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 class="font-bold mb-4">Comunidad</h4>
+                    <div class="flex space-x-4">
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-amber-500/20 hover:text-amber-400 transition-all">
+                            <i data-lucide="instagram" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-amber-500/20 hover:text-amber-400 transition-all">
+                            <i data-lucide="twitter" class="w-5 h-5"></i>
+                        </a>
+                        <a href="#" class="w-10 h-10 rounded-full bg-white/5 flex items-center justify-center hover:bg-amber-500/20 hover:text-amber-400 transition-all">
+                            <i data-lucide="youtube" class="w-5 h-5"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-white/10 pt-8 text-center text-gray-500 text-sm">
+                <p>&copy; 2026 Therrian Soul. <a href="https://portfolio.janus314.com.ar" target="_blank" class="text-amber-400 hover:text-amber-500 transition-colors">Hernan Parino</a>. Demo técnica.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Cart Sidebar -->
+    <div id="cart-overlay" class="fixed inset-0 bg-black/80 z-50 hidden opacity-0 transition-opacity" onclick="toggleCart()"></div>
+    <div id="cart-sidebar" class="cart-sidebar fixed right-0 top-0 h-full w-full max-w-md bg-neutral-900 z-50 border-l border-white/10 shadow-2xl">
+        <div class="flex flex-col h-full">
+            <div class="p-6 border-b border-white/10 flex justify-between items-center">
+                <h3 class="font-cinzel text-xl font-bold">Tu Manada</h3>
+                <button onclick="toggleCart()" class="p-2 hover:bg-white/10 rounded-full transition-colors">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+            
+            <div id="cart-items" class="flex-1 overflow-y-auto p-6 space-y-4">
+                <div class="text-center text-gray-500 py-12">
+                    <i data-lucide="shopping-bag" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
+                    <p>Tu bolsa está vacía</p>
+                    <button onclick="toggleCart(); document.getElementById('products').scrollIntoView({behavior: 'smooth'})" 
+                            class="mt-4 text-amber-400 hover:underline">
+                        Explorar productos
+                    </button>
+                </div>
+            </div>
+            
+            <div class="p-6 border-t border-white/10 space-y-4">
+                <div class="flex justify-between text-lg font-bold">
+                    <span>Total</span>
+                    <span id="cart-total" class="text-amber-400">$0 ARS</span>
+                </div>
+                <button onclick="checkout()" class="w-full py-4 bg-gradient-to-r from-amber-600 to-amber-500 text-black font-bold rounded-full hover:shadow-lg hover:shadow-amber-500/30 transition-all">
+                    Finalizar Compra
+                </button>
+                <p class="text-xs text-center text-gray-500">Envío gratis en compras mayores a $30.000 ARS</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Product Detail Modal -->
+    <div id="product-modal" class="fixed inset-0 z-50 hidden">
+        <div class="absolute inset-0 bg-black/90 backdrop-blur-sm" onclick="closeProductModal()"></div>
+        <div class="absolute inset-4 md:inset-20 bg-neutral-900 rounded-3xl border border-white/10 overflow-hidden flex flex-col md:flex-row">
+            <button onclick="closeProductModal()" class="absolute top-4 right-4 z-10 p-2 bg-black/50 rounded-full hover:bg-black/80 transition-colors">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+            <div id="modal-content" class="flex-1 overflow-y-auto">
+                <!-- Content injected by JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-8 right-8 bg-amber-500 text-black px-6 py-4 rounded-xl shadow-2xl transform translate-y-24 transition-transform z-50 font-medium flex items-center gap-3">
+        <i data-lucide="check-circle" class="w-5 h-5"></i>
+        <span id="toast-message">Producto agregado</span>
+    </div>
+
+    <script>
+        // Initialize Lucide icons
+        lucide.createIcons();
+
+        // Product Data
+        const products = [
+            {
+                id: 1,
+                name: "Cola de Zorro Articulada Premium",
+                category: "tails",
+                price: 18500,
+                image: "https://kimi-web-img.moonshot.cn/img/ae01.alicdn.com/043de8b3272dcfa952b42ee1c6c63a59fe95c734.jpg",
+                description: "Cola de 70cm con estructura interna de alambre articulable. Piel sintética de alta densidad en tonos naturales de zorro rojo.",
+                specs: ["70cm de largo", "Estructura interna flexible", "Clip resistente", "Pelaje sintético premium"],
+                stock: 12
+            },
+            {
+                id: 2,
+                name: "Orejas de Lobo Gris Plateado",
+                category: "ears",
+                price: 8900,
+                image: "https://kimi-web-img.moonshot.cn/img/pokupoku.shop/24312b6c3efe8873b8a50ef4dd62bb9fc1fe4a43.jpg",
+                description: "Diadema con orejas de lobo en tonos gris plateado y blanco. Interior de felpa para mayor comodidad.",
+                specs: ["Altura: 12cm", "Base acolchada", "Pelaje mixto largo/corto", "Ajustable"],
+                stock: 8
+            },
+            {
+                id: 3,
+                name: "Collar Therrian con Campana",
+                category: "collars",
+                price: 6500,
+                image: "https://kimi-web-img.moonshot.cn/img/i.etsystatic.com/31ebbe9ebdaa59c4cc9f89604da3a21905263117.jpg",
+                description: "Collar trenzado de felpa con campana dorada. Colores personalizables según tu especie.",
+                specs: ["Perímetro: 30-40cm", "Campana removible", "Cierre seguro", "Lavable"],
+                stock: 20
+            },
+            {
+                id: 4,
+                name: "Guantes de Pata Felina",
+                category: "paws",
+                price: 7200,
+                image: "https://kimi-web-img.moonshot.cn/img/i5.walmartimages.com/fe3a289ae753bd502d089969e50a8b8cd2a2f0cf.jpeg",
+                description: "Guantes sin dedos con pelaje negro y almohadillas marrones. Perfectos para completar tu look.",
+                specs: ["Talla única adaptable", "Almohadillas de silicona", "Transpirables", "Unisex"],
+                stock: 15
+            },
+            {
+                id: 5,
+                name: "Máscara de Coyote Artesanal",
+                category: "masks",
+                price: 15000,
+                image: "https://kimi-web-img.moonshot.cn/img/i.ebayimg.com/05d13d9a465c421e8ba57c99cfdfb1a40321b114.jpg",
+                description: "Máscara de cuero tratado con detalles pintados a mano. Diseño realista de coyote con orejas erguidas.",
+                specs: ["Cuero genuino", "Talla universal", "Interior acolchado", "Hebilla ajustable"],
+                stock: 5
+            },
+            {
+                id: 6,
+                name: "Cola de Lobo Negro",
+                category: "tails",
+                price: 16800,
+                image: "https://kimi-web-img.moonshot.cn/img/img1.miccostumes.com/82ced571de1cd5f8fe5f0025f7b705c9b2573104.jpg",
+                description: "Cola exuberante de 65cm en negro profundo con puntas grises. Movimiento natural al caminar.",
+                specs: ["65cm largo", "Pelaje largo y denso", "Correa de cuero incluida", "Ligera"],
+                stock: 7
+            },
+            {
+                id: 7,
+                name: "Calentadores de Pierna Peludos",
+                category: "paws",
+                price: 5400,
+                image: "https://kimi-web-img.moonshot.cn/img/pawstar.com/b337a3d2b1c490ba8621b8ebac2b1c3533ac6cc1.jpg",
+                description: "Calentadores hasta la rodilla en pelaje marrón natural. Ideales para eventos y encuentros.",
+                specs: ["Altura: 40cm", "Abertura elástica", "Compatible con botas", "Varios colores"],
+                stock: 18
+            },
+            {
+                id: 8,
+                name: "Set Completo Gato Naranja",
+                category: "ears",
+                price: 12000,
+                image: "https://kimi-web-img.moonshot.cn/img/ae01.alicdn.com/b2cfc8607755ad843888216599393ccf62853b08.jpg",
+                description: "Kit completo: orejas, cola corta, guantes de pata y collar. Todo en tonos naranja y blanco.",
+                specs: ["4 piezas incluidas", "Estuche de regalo", "Ideal para iniciación", "Descuento 15%"],
+                stock: 10
+            },
+            {
+                id: 9,
+                name: "Collar Gótico con Pelaje",
+                category: "collars",
+                price: 7800,
+                image: "https://kimi-web-img.moonshot.cn/img/i.etsystatic.com/85bd52251bc279c0b705b164e16ad94c192abbfd.jpg",
+                description: "Choker ancho de cuero con forro de pelaje negro. Personalizable con tu therian name.",
+                specs: ["Ancho: 5cm", "Cuero genuino", "Grabado incluido", "Hebilla metálica"],
+                stock: 6
+            }
+        ];
+
+        // Cart State
+        let cart = [];
+        
+        // Render Products
+        function renderProducts(filter = 'all') {
+            const grid = document.getElementById('product-grid');
+            grid.innerHTML = '';
+            
+            const filtered = filter === 'all' ? products : products.filter(p => p.category === filter);
+            
+            filtered.forEach((product, index) => {
+                const card = document.createElement('div');
+                card.className = 'product-card glass rounded-2xl overflow-hidden border border-white/10 group cursor-pointer';
+                card.style.animationDelay = `${index * 0.1}s`;
+                card.onclick = (e) => {
+                    if(!e.target.closest('button')) openProductModal(product);
+                };
+                
+                card.innerHTML = `
+                    <div class="relative aspect-square overflow-hidden bg-neutral-800">
+                        <img src="${product.image}" alt="${product.name}" class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110">
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-6">
+                            <button onclick="addToCart(${product.id})" class="w-full py-3 bg-amber-500 text-black font-bold rounded-full hover:bg-amber-400 transition-colors transform translate-y-4 group-hover:translate-y-0 duration-300">
+                                Agregar al Carrito
+                            </button>
+                        </div>
+                        ${product.stock < 6 ? '<div class="absolute top-4 left-4 bg-red-500 text-white px-3 py-1 rounded-full text-xs font-bold">¡Últimos!</div>' : ''}
+                    </div>
+                    <div class="p-6">
+                        <div class="text-xs text-amber-400 mb-2 uppercase tracking-wider">${getCategoryName(product.category)}</div>
+                        <h3 class="font-bold text-lg mb-2 group-hover:text-amber-400 transition-colors">${product.name}</h3>
+                        <div class="flex justify-between items-center">
+                            <span class="text-2xl font-bold text-white">$${product.price.toLocaleString()} ARS</span>
+                            <div class="flex items-center gap-1 text-sm text-gray-400">
+                                <i data-lucide="package" class="w-4 h-4"></i>
+                                ${product.stock} disp.
+                            </div>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            
+            lucide.createIcons();
+        }
+
+        function getCategoryName(cat) {
+            const names = {
+                'tails': 'Colas',
+                'ears': 'Orejas',
+                'masks': 'Máscaras',
+                'paws': 'Patas',
+                'collars': 'Collares'
+            };
+            return names[cat] || cat;
+        }
+
+        function filterProducts(category) {
+            // Update active button
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.remove('active', 'bg-amber-500/10', 'text-amber-400', 'border-amber-500/30');
+                btn.classList.add('border-white/10', 'bg-white/5');
+            });
+            event.target.classList.remove('border-white/10', 'bg-white/5');
+            event.target.classList.add('active', 'bg-amber-500/10', 'text-amber-400', 'border-amber-500/30');
+            
+            renderProducts(category);
+        }
+
+        // Cart Functions
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId) || {
+                id: 999,
+                name: "Kit Completo Lobo Argentino",
+                price: 45000,
+                image: "https://kimi-web-img.moonshot.cn/img/m.media-amazon.com/b7d3579b3e8c82226b4d67d3a768c6866123588b.jpg"
+            };
+            
+            const existing = cart.find(item => item.id === product.id);
+            if(existing) {
+                existing.quantity++;
+            } else {
+                cart.push({...product, quantity: 1});
+            }
+            
+            updateCart();
+            showToast(`${product.name} agregado al carrito`);
+            
+            // Animate cart icon
+            const cartBtn = document.querySelector('[onclick="toggleCart()"]');
+            cartBtn.classList.add('scale-110');
+            setTimeout(() => cartBtn.classList.remove('scale-110'), 200);
+        }
+
+        function removeFromCart(productId) {
+            cart = cart.filter(item => item.id !== productId);
+            updateCart();
+        }
+
+        function updateQuantity(productId, delta) {
+            const item = cart.find(item => item.id === productId);
+            if(item) {
+                item.quantity += delta;
+                if(item.quantity <= 0) removeFromCart(productId);
+                else updateCart();
+            }
+        }
+
+        function updateCart() {
+            const count = cart.reduce((sum, item) => sum + item.quantity, 0);
+            const badge = document.getElementById('cart-count');
+            badge.textContent = count;
+            badge.classList.toggle('opacity-0', count === 0);
+            
+            const container = document.getElementById('cart-items');
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            document.getElementById('cart-total').textContent = `$${total.toLocaleString()} ARS`;
+            
+            if(cart.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-gray-500 py-12">
+                        <i data-lucide="shopping-bag" class="w-16 h-16 mx-auto mb-4 opacity-30"></i>
+                        <p>Tu bolsa está vacía</p>
+                        <button onclick="toggleCart(); document.getElementById('products').scrollIntoView({behavior: 'smooth'})" 
+                                class="mt-4 text-amber-400 hover:underline">
+                            Explorar productos
+                        </button>
+                    </div>
+                `;
+            } else {
+                container.innerHTML = cart.map(item => `
+                    <div class="flex gap-4 bg-white/5 p-4 rounded-xl border border-white/5">
+                        <img src="${item.image}" class="w-20 h-20 object-cover rounded-lg" alt="${item.name}">
+                        <div class="flex-1">
+                            <h4 class="font-bold text-sm mb-1 line-clamp-2">${item.name}</h4>
+                            <div class="text-amber-400 font-bold mb-2">$${item.price.toLocaleString()} ARS</div>
+                            <div class="flex items-center gap-3">
+                                <button onclick="updateQuantity(${item.id}, -1)" class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20">-</button>
+                                <span class="text-sm font-medium">${item.quantity}</span>
+                                <button onclick="updateQuantity(${item.id}, 1)" class="w-6 h-6 rounded-full bg-white/10 flex items-center justify-center hover:bg-white/20">+</button>
+                                <button onclick="removeFromCart(${item.id})" class="ml-auto text-red-400 hover:text-red-300">
+                                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            
+            lucide.createIcons();
+        }
+
+        function toggleCart() {
+            const sidebar = document.getElementById('cart-sidebar');
+            const overlay = document.getElementById('cart-overlay');
+            const isOpen = sidebar.classList.contains('open');
+            
+            if(isOpen) {
+                sidebar.classList.remove('open');
+                overlay.classList.add('hidden');
+                setTimeout(() => overlay.classList.remove('opacity-100'), 300);
+            } else {
+                overlay.classList.remove('hidden');
+                setTimeout(() => overlay.classList.add('opacity-100'), 10);
+                sidebar.classList.add('open');
+            }
+        }
+
+        function checkout() {
+            if(cart.length === 0) return;
+            
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            alert(`¡Gracias por tu compra! 🐺\n\nTotal: $${total.toLocaleString()} ARS\n\nEsta es una demo técnica. En un e-commerce real, aquí se procesaría el pago con MercadoPago o Stripe.`);
+            cart = [];
+            updateCart();
+            toggleCart();
+        }
+
+        // Product Modal
+        function openProductModal(product) {
+            const modal = document.getElementById('product-modal');
+            const content = document.getElementById('modal-content');
+            
+            content.innerHTML = `
+                <div class="flex flex-col md:flex-row h-full">
+                    <div class="md:w-1/2 bg-neutral-800">
+                        <img src="${product.image}" class="w-full h-full object-cover" alt="${product.name}">
+                    </div>
+                    <div class="md:w-1/2 p-8 md:p-12 overflow-y-auto">
+                        <div class="text-amber-400 text-sm font-medium mb-2 uppercase tracking-wider">${getCategoryName(product.category)}</div>
+                        <h2 class="font-cinzel text-3xl md:text-4xl font-bold mb-4">${product.name}</h2>
+                        <div class="text-3xl font-bold text-white mb-6">$${product.price.toLocaleString()} ARS</div>
+                        
+                        <p class="text-gray-300 leading-relaxed mb-8">${product.description}</p>
+                        
+                        <div class="mb-8">
+                            <h4 class="font-bold mb-4 text-lg">Especificaciones</h4>
+                            <ul class="space-y-3">
+                                ${product.specs.map(spec => `
+                                    <li class="flex items-center gap-3 text-gray-400">
+                                        <i data-lucide="check" class="w-5 h-5 text-amber-500 flex-shrink-0"></i>
+                                        ${spec}
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        
+                        <div class="flex gap-4">
+                            <button onclick="addToCart(${product.id}); closeProductModal()" class="flex-1 py-4 bg-gradient-to-r from-amber-600 to-amber-500 text-black font-bold rounded-full hover:shadow-lg hover:shadow-amber-500/30 transition-all">
+                                Agregar al Carrito
+                            </button>
+                            <button class="px-4 py-4 border border-white/20 rounded-full hover:bg-white/5 transition-colors">
+                                <i data-lucide="heart" class="w-6 h-6"></i>
+                            </button>
+                        </div>
+                        
+                        <div class="mt-8 pt-8 border-t border-white/10 text-sm text-gray-500">
+                            <p>✓ Envío gratis a todo Argentina en compras mayores a $30.000</p>
+                            <p>✓ Devolución gratuita dentro de los 30 días</p>
+                            <p>✓ Garantía de calidad artesanal</p>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            modal.classList.remove('hidden');
+            document.body.style.overflow = 'hidden';
+            lucide.createIcons();
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+            document.body.style.overflow = '';
+        }
+
+        // Toast Notification
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = message;
+            toast.classList.remove('translate-y-24');
+            setTimeout(() => toast.classList.add('translate-y-24'), 3000);
+        }
+
+        // Particle Animation
+        function createParticles() {
+            const container = document.getElementById('particles');
+            const particleCount = 30;
+            
+            for(let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                const size = Math.random() * 4 + 2;
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${Math.random() * 100}%`;
+                particle.style.top = `${Math.random() * 100}%`;
+                particle.style.opacity = Math.random() * 0.5;
+                particle.style.animation = `float ${Math.random() * 10 + 5}s infinite ease-in-out`;
+                particle.style.animationDelay = `${Math.random() * 5}s`;
+                container.appendChild(particle);
+            }
+        }
+
+        // Navbar Scroll Effect
+        window.addEventListener('scroll', () => {
+            const navbar = document.getElementById('navbar');
+            if(window.scrollY > 50) {
+                navbar.classList.add('bg-black/90', 'backdrop-blur-md');
+            } else {
+                navbar.classList.remove('bg-black/90', 'backdrop-blur-md');
+            }
+        });
+
+        // Mobile Menu
+        function toggleMobileMenu() {
+            // Simplified for demo
+            document.getElementById('products').scrollIntoView({behavior: 'smooth'});
+        }
+
+        function showVideoModal() {
+            alert('🎬 Video Manifesto\n\nEn una implementación real, aquí se reproduciría un video de la marca conectando emocionalmente con la comunidad Therrian.');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            renderProducts();
+            createParticles();
+            
+            // Intersection Observer for animations
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if(entry.isIntersecting) {
+                        entry.target.classList.add('animate-slide-in');
+                    }
+                });
+            });
+            
+            document.querySelectorAll('.product-card').forEach(card => observer.observe(card));
+        });
+
+        // Keyboard shortcuts
+        document.addEventListener('keydown', (e) => {
+            if(e.key === 'Escape') {
+                closeProductModal();
+                if(document.getElementById('cart-sidebar').classList.contains('open')) {
+                    toggleCart();
+                }
+            }
+        });
+    </script>
+</body>
+</html>
